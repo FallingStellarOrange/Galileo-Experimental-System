@@ -11,11 +11,15 @@
 - [项目概述](#项目概述)
 - [文件说明](#文件说明)
     - [根目录](#根目录)
-    - [./docs 目录](#docs目录)
+    - [./docs 目录](#docs-目录)
         - [./docs/project_docs 目录](#docsproject_docs-目录)
+    - [./assets 目录](#assets-目录)
+        - [./assets/img 目录](#assetsimg-目录)
+        - [./assets/img/ico 目录](#assetsimgico-目录)
 - [代码说明](#代码说明)
-- [更新日志](#更新情况)
+- [更新日志](#更新日志)
     - [feature/20260530/01](#feature2026053001)
+    - [feature/20260530/02](#feature2026053002)
 - [问题修复](#问题修复)
 
 ---
@@ -64,6 +68,25 @@
     - **文件类型**：Markdown 源文件
     - **文件描述**：英文版项目文档
 
+### ./assets 目录
+**目录说明**：项目资源目录
+
+### ./assets/img 目录
+**目录说明**：图像资源目录
+
+### ./assets/img/ico 目录
+**目录说明**：图标资源目录
+1. [assets/img/ico/galileo_400x400.png](assets/img/ico/galileo_400x400.png)
+    - **创建时间**：2026-05-30
+    - **修改时间**：2026-05-30
+    - **文件类型**：PNG 图片文件
+    - **文件描述**：软件PNG格式图标，尺寸为宽400px、长400px，分辨率400x400
+2. [assets/img/ico/galileo_128x128.ico](assets/img/ico/galileo_128x128.ico)
+    - **创建时间**：2026-05-30
+    - **修改时间**：2026-05-30
+    - **文件类型**：ICO 图片文件
+    - **文件描述**：软件ICO格式图标，尺寸为宽128px、长128px，分辨率128x128
+
 ---
 
 ## 代码说明
@@ -76,9 +99,16 @@
 - **完成日期**：2026-05-30
 - **更新内容**：
     1. 完善项目文档体系，详见[项目文档文件](project_docs_zh.md)
-    2. 同步修改英文版项目文档，详见[项目文档文件（英文）](/docs/project_docs/project_docs_en.md)
+    2. 同步修改英文版项目文档，详见[项目文档文件（英文）](docs/project_docs/project_docs_en.md)
     3. 将所有Markdown文件时间格式统一为 `XXXX-YY-ZZ`
     4. 在描述中添加项目文档超链接，详见[介绍文件](README.md)
+
+### **feature/20260530/02**
+- **开始日期**：2026-05-30
+- **完成日期**：2026-05-30
+- **更新内容**：
+    1. 添加PNG格式与ICO格式的软件图标，详见[PNG软件图标](assets/img/ico/galileo_400x400.png)与[ICO软件图标](assets/img/ico/galileo_128x128.ico)
+    2. 同步将图标情况更新至项目文档，详见[项目文档文件](project_docs_zh.md)和[项目文档文件（英文）](docs/project_docs/project_docs_en.md)
 
 ---
 
