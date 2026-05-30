@@ -6,6 +6,8 @@
 # Galileo Experimental System 项目介绍 {#ges-zh}
 > 项目启动于 2026-05-30
 
+_**项目文档请参阅 [此处](project_docs_zh.md)**_
+
 **Galileo Experimental System** 中文名 **伽利略实验系统** 。简称 **GES**，由 _坠入·Stellar Orange_ 使用Python语言独立开发
 
 本系统旨在构建一套辅助于实际实验的 **数据处理与管理系统**。通过对数据的即时处理与整合管理，提高实验效率，发展创新能力，降低繁琐的计算过程，为实验提供即时的 **数据处理、图形化处理、科学的数据整理**。
@@ -20,6 +22,8 @@
 
 # Galileo Experimental System Project Introduction {#ges-en}
 > Project started on 2026-05-30
+
+_**Refer to the [project documentation](docs/project_docs/project_docs_en.md)**_
 
 **Galileo Experimental System**, abbreviated as **GES**, is independently developed in Python by _Falling·Stellar Orange_.
 
