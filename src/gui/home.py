@@ -5,7 +5,7 @@ Galileo Experimental System - Home / Main Window.
 
 from tool import SpecialStructure
 
-from maliang import Tk
+from maliang import Tk, Canvas
 from PIL.ImageTk import PhotoImage
 """
 maliang
@@ -25,6 +25,23 @@ class Home:
         if icon is None:
             icon = SpecialStructure.icon_processing()
         self.root.iconphoto(True, icon)
+
+        # 禁止调整窗口大小
+        self.root.resizable(False, False)
+
+        # 创建背景画布
+        self.canvas_bg = Canvas(self.root, width=size[0], height=size[1])
+        self.canvas_bg.pack(fill="both", expand=True)
+
+        # 加载背景
+        self.bg_photo = SpecialStructure.background_processing(size=size)
+
+        if self.bg_photo:
+            # 有背景图
+            self.canvas_bg.create_image(0, 0, anchor="nw", image=self.bg_photo)
+        else:
+            # 纯色背景
+            self.canvas_bg.create_rectangle(0, 0, size[0], size[1], fill="#f0f0f0", outline="")
 
     # 启动窗口 
     def run(self) -> None:

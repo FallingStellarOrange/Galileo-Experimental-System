@@ -19,6 +19,7 @@
     - [./assets 目录](#assets-目录)
         - [./assets/img 目录](#assetsimg-目录)
         - [./assets/img/ico 目录](#assetsimgico-目录)
+        - [./assets/img/bg 目录](#assetsimgbg-目录)
     - [./src 目录](#src-目录)
         - [./src/gui 目录](#srcgui-目录)
 - [代码说明](#代码说明)
@@ -29,6 +30,8 @@
 - [更新日志](#更新日志)
     - [feature/20260530/01](#feature2026053001)
     - [feature/20260530/02](#feature2026053002)
+    - [feature/20260530/03](#feature2026053003)
+    - [feature/20260609/01](#feature2026060901)
 - [问题修复](#问题修复)
 
 ---
@@ -109,6 +112,14 @@
     - **文件类型**：ICO 图片文件
     - **文件描述**：软件ICO格式图标，尺寸为宽128px、长128px，分辨率128x128
 
+### ./assets/img/bg 目录
+**目录说明**：背景资源目录
+1. [assets/img/bg/background_default.png](assets/img/bg/background_default.png)
+    - **创建时间**：2026-06-09
+    - **修改时间**：2026-06-09
+    - **文件类型**：PNG 图片文件
+    - **文件描述**：软件主页面PNG格式背景，尺寸为宽3840px、长2160px，分辨率3840x2160（4K）
+
 ### ./src 目录
 **目录说明**：源代码目录
 
@@ -121,12 +132,12 @@
     - **文件描述**：GUI代码库的声明文件
 2. [./src/gui/home.py](src/gui/home.py)
     - **创建时间**：2026-05-30
-    - **修改时间**：2026-05-30
+    - **修改时间**：2026-06-09
     - **文件类型**：Python 源文件
     - **文件描述**：GUI代码库中的主页源代码
 3. [./src/gui/tool.py](src/gui/tool.py)
     - **创建时间**：2026-05-30
-    - **修改时间**：2026-05-30
+    - **修改时间**：2026-06-09
     - **文件类型**：Python 源文件
     - **文件描述**：GUI代码库中的提供各种处理工具源代码
 
@@ -153,7 +164,7 @@
 
 #### home\.py
 1. **创建时间**：2026-05-30
-2. **修改时间**：2026-05-30
+2. **修改时间**：2026-06-09
 3. **文件位置**：[./src/gui/home.py](src/gui/home.py)
 4. **概述**：图形化界面库首页源代码
 5. **代码逻辑**：
@@ -163,6 +174,7 @@
 6. **引用**：
     - **tool -> SpecialStructure**（_类_）：提供图标的结构实例化
     - **maliang -> Tk**（_类_）：主窗口类
+    - **maliang -> Canvas**（_类_）：绘制画布类
     - **PIL.ImageTk -> PhotoImage**（_类_）：提供图标实例的类型验证
 7. **全局变量**：无
 8. **函数**：无
@@ -171,6 +183,9 @@
         1. **概述**：主页基层类
         2. **变量**：
             - **self.root**（_Tk 类_）：主窗口实例
+            - **self.bg_photo** （_PhotoImage 类_）：图片加载缓存
+            > 防止被Python直接回收，造成无法显示
+            - **self.canvas_bg**（_Canvas 类_）：背景绘制画布
         3. **方法**：
             - **\_\_init__**：
                 1. **概述**：`Home`类的原型函数
@@ -184,6 +199,11 @@
                     - 通过以获取的尺寸参数`size`、标题参数`title`实例化根窗口`self.root`
                     - 判断图标参数`icon`是否为空，为空则图标变量`icon`接受`SpecialStructure.icon_processing()`，即默认图标实例化以获取图标的实例
                     - 通过`self.root.iconphoto`设置出口图标为`icon`
+                    - 通过`self.root.resizable(False, False)`禁用水平与竖直方向上的窗口大小调整
+                    - 创建用于绘制背景的画布`self.canvas_bg`，并提供父窗口、尺寸参数
+                    - 将`self.canvas_bg`绘入窗口，并设置拉伸（竖直、水平拉伸）、填充（全窗口填充）方式
+                    - 加载背景图片为可绘制的`PhotoImage`类，传入`self.bg_photo`
+                    - 若`self.bg_photo`内容不为空，绘制为图片背景；反之，则使用纯色背景作为预备方案
                 5. **返回值**：`None`（_空_）
             - **run**：
                 1. **概述**：主窗口启动函数
@@ -195,7 +215,7 @@
         
 #### tool\.py
 1. **创建时间**：2026-05-30
-2. **修改时间**：2026-05-30
+2. **修改时间**：2026-06-09
 3. **文件位置**：[./src/gui/tool.py](src/gui/tool.py)
 4. **概述**：为图形化界面库提供各种非图形化功能
 5. **代码逻辑**：
@@ -228,7 +248,7 @@
         2. **变量**：无
         3. **方法**：
             - _@静态方法_ **icon_processing**
-                1. **概述**：将图片文件处理为可被maliang结构系统使用的`PhotoImage`实例
+                1. **概述**：将图标图片文件处理为可被maliang结构系统使用的`PhotoImage`实例
                 2. **参数**：
                     - **path**（_字符串_）：存储需要进行实例化处理的图片的路径
                 3. **变量**：
@@ -239,6 +259,22 @@
                     - 再判断路径情况，若为相对路径（相对于根目录），则通过`PathHandling.base_dir_search()`返回根目录绝对路径并路径相加得到图片的绝对路径
                     - 通过`Image.open()`将图片文件实例为`Image`的`image`
                 5. **返回值**：`ImageTk.PhotoImage(image)`（_ImageTk.PhotoImage 类_）
+            - _@静态方法_ **background_processing**
+                1. **概述**：将背景图片文件处理为可被maliang结构系统使用的`PhotoImage`实例
+                2. **参数**：
+                    - **path**（_字符串_）：存储需要进行实例化处理的图片的路径
+                    - **size**（_元组[整型, 整形]_）：背景尺寸大小
+                3. **变量**：
+                    - **path**（_字符串_）：存储需要进行实例化处理的图片的路径
+                    - **image**（_Image 类_）：存储使用PIL打开图片生成的Image实例
+                4. **代码逻辑**：
+                    - 首先判断传入路径`path`是否为空，为空则设为默认值`r"assets/img/bg/background_default.png`，即默认背景路径
+                    - 再判断路径情况，若为相对路径（相对于根目录），则通过`PathHandling.base_dir_search()`返回根目录绝对路径并路径相加得到图片的绝对路径
+                    - 尝试运行：
+                        - 通过`Image.open()`将图片文件实例为`Image`的`image`
+                        - 如果存在尺寸传入，为背景图片修改至对应尺寸
+                    若出现`FileNotFoundError`文件不存在错误或`OSError`文件损坏错误，则返回空值，避免崩溃
+                5. **返回值**：`ImageTk.PhotoImage(image)`（_ImageTk.PhotoImage 类_）或`None`（_空_）
         
 
 ---
@@ -269,7 +305,17 @@
     3. 添加./src 源码目录与与./src/gui 图形化界面库目录
     4. 为./src/gui 图形化界面库编写对应的声明文件\_\_init__.py，详见[\_\_init__.py](src/gui/__init__.py)
     5. 编写主页代码文件home.py，完成初始窗口创建，详见[home.py](src/gui/home.py)
-    6. 编写图形化界面库的工具提供文件tool.py，包括绝对路径提供函数与图片实例化为PhotoImage函数的实现，详见[tool.py](src/gui/tool.py)
+    6. 编写图形化界面库的工具提供文件tool.py，包括绝对路径提供函数与图标实例化为PhotoImage函数的实现，详见[tool.py](src/gui/tool.py)
+
+### **feature/20260609/01**
+- **开始日期**：2026-06-09
+- **完成日期**：2026-06-09
+- **更新内容**：
+    1. 编写主页代码文件home.py，添加禁止修改主页面大小规则，详见[home.py](src/gui/home.py)
+    2. 编写主页代码文件home.py，为主页面添加背景，详见[home.py](src/gui/home.py)
+    3. 编写图形化界面库的工具提供文件tool.py，包括背景实例化为PhotoImage函数的实现，详见[tool.py](src/gui/tool.py)
+    4. 添加软件默认背景图片，详见[background_default.png](assets/img/bg/background_default.png)
+    5. 修改了过去文档中部分用词不当的问题
 ---
 
 ## 问题修复

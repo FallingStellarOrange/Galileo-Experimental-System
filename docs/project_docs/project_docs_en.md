@@ -1,7 +1,7 @@
 # Galileo Experimental System Project Documentation
 
 Project Start Date: **2026-05-30**
-Last Document Edit: **2026-05-30**
+Last Document Edit: **2026-06-09**
 Language: **English**
 
 ---
@@ -19,6 +19,7 @@ Language: **English**
     - [./assets Directory](#assets-directory)
         - [./assets/img Directory](#assetsimg-directory)
         - [./assets/img/ico Directory](#assetsimgico-directory)
+        - [./assets/img/bg Directory](#assetsimgbg-directory)
     - [./src Directory](#src-directory)
         - [./src/gui Directory](#srcgui-directory)
 - [Code Description](#code-description)
@@ -30,6 +31,7 @@ Language: **English**
     - [feature/20260530/01](#feature2026053001)
     - [feature/20260530/02](#feature2026053002)
     - [feature/20260530/03](#feature2026053003)
+    - [feature/20260609/01](#feature2026060901)
 - [Bug Fixes](#bug-fixes)
 
 ---
@@ -87,7 +89,7 @@ The project will include the following functions:
 **Description**: Storage directory for project documentation in other languages
 1. [docs/project_docs/project_docs_en.md](docs/project_docs/project_docs_en.md)
     - **Created**: 2026-05-30
-    - **Modified**: 2026-05-30
+    - **Modified**: 2026-06-09
     - **File Type**: Markdown source file
     - **Description**: English version of project documentation
 
@@ -110,6 +112,14 @@ The project will include the following functions:
     - **File Type**: ICO icon file
     - **Description**: Software icon in ICO format, dimensions 128px width × 128px height, resolution 128x128
 
+### ./assets/img/bg Directory
+**Description**: Background assets directory
+1. [assets/img/bg/background_default.png](assets/img/bg/background_default.png)
+    - **Created**: 2026-06-09
+    - **Modified**: 2026-06-09
+    - **File Type**: PNG image file
+    - **Description**: Software home page PNG background, dimensions 3840px width × 2160px height, resolution 3840x2160 (4K)
+
 ### ./src Directory
 **Description**: Source code directory
 
@@ -122,12 +132,12 @@ The project will include the following functions:
     - **Description**: GUI library declaration file
 2. [./src/gui/home.py](src/gui/home.py)
     - **Created**: 2026-05-30
-    - **Modified**: 2026-05-30
+    - **Modified**: 2026-06-09
     - **File Type**: Python source file
     - **Description**: Home page source code in the GUI library
 3. [./src/gui/tool.py](src/gui/tool.py)
     - **Created**: 2026-05-30
-    - **Modified**: 2026-05-30
+    - **Modified**: 2026-06-09
     - **File Type**: Python source file
     - **Description**: Tool provider source code in the GUI library
 
@@ -154,7 +164,7 @@ The project will include the following functions:
 
 #### home\.py
 1. **Created**: 2026-05-30
-2. **Modified**: 2026-05-30
+2. **Modified**: 2026-06-09
 3. **File Location**: [./src/gui/home.py](src/gui/home.py)
 4. **Overview**: Home page source code for the graphical user interface library
 5. **Code Logic**:
@@ -162,8 +172,9 @@ The project will include the following functions:
     - Defines the `Home` class to instantiate the home root window
     - Checks if run directly (not imported); if true, instantiates the window
 6. **Imports**:
-    - **tool -> SpecialStructure** (_class_): Provides icon structure instantiation
+    - **tool -> SpecialStructure** (_class_): Provides icon and background structure instantiation
     - **maliang -> Tk** (_class_): Main window class
+    - **maliang -> Canvas** (_class_): Canvas drawing class
     - **PIL.ImageTk -> PhotoImage** (_class_): Provides type validation for icon instances
 7. **Global Variables**: None
 8. **Functions**: None
@@ -172,6 +183,9 @@ The project will include the following functions:
         1. **Overview**: Base class for the home page
         2. **Variables**:
             - **self.root** (_Tk_): Main window instance
+            - **self.bg_photo** (_PhotoImage_): Image loading cache
+            > Prevents Python garbage collection from causing display loss
+            - **self.canvas_bg** (_Canvas_): Background drawing canvas
         3. **Methods**:
             - **\_\_init__**:
                 1. **Overview**: Constructor of the `Home` class
@@ -185,6 +199,11 @@ The project will include the following functions:
                     - Instantiates the root window `self.root` with the obtained size parameter `size` and title parameter `title`
                     - Checks if the icon parameter `icon` is `None`; if so, assigns `SpecialStructure.icon_processing()` to load the default icon instance
                     - Sets the window icon via `self.root.iconphoto` to `icon`
+                    - Disables window resizing in both horizontal and vertical directions via `self.root.resizable(False, False)`
+                    - Creates a canvas `self.canvas_bg` for background drawing, providing parent window and size parameters
+                    - Packs `self.canvas_bg` into the window with stretch (vertical and horizontal) and fill (full window) settings
+                    - Loads the background image as a drawable `PhotoImage` instance into `self.bg_photo`
+                    - If `self.bg_photo` is not empty, draws it as the image background; otherwise, uses a solid color background as a fallback
                 5. **Returns**: `None`
             - **run**:
                 1. **Overview**: Main window launch function
@@ -196,7 +215,7 @@ The project will include the following functions:
         
 #### tool\.py
 1. **Created**: 2026-05-30
-2. **Modified**: 2026-05-30
+2. **Modified**: 2026-06-09
 3. **File Location**: [./src/gui/tool.py](src/gui/tool.py)
 4. **Overview**: Provides various non-graphical utility functions for the GUI library
 5. **Code Logic**:
@@ -229,7 +248,7 @@ The project will include the following functions:
         2. **Variables**: None
         3. **Methods**:
             - _@staticmethod_ **icon_processing**
-                1. **Overview**: Converts an image file into a `PhotoImage` instance usable by the maliang framework
+                1. **Overview**: Converts an icon image file into a `PhotoImage` instance usable by the maliang framework
                 2. **Parameters**:
                     - **path** (_str_): Path of the image file to be instantiated
                 3. **Variables**:
@@ -240,6 +259,22 @@ The project will include the following functions:
                     - Checks if the path is relative (relative to the root directory); if so, joins it with the absolute root directory path obtained via `PathHandling.base_dir_search()` to form the absolute path
                     - Opens the image file via `Image.open()` and stores it as an `Image` instance in `image`
                 5. **Returns**: `ImageTk.PhotoImage(image)` (_ImageTk.PhotoImage_)
+            - _@staticmethod_ **background_processing**
+                1. **Overview**: Converts a background image file into a `PhotoImage` instance usable by the maliang framework
+                2. **Parameters**:
+                    - **path** (_str_): Path of the image file to be instantiated
+                    - **size** (_tuple[int, int]_): Background size
+                3. **Variables**:
+                    - **path** (_str_): Path of the image file to be instantiated
+                    - **image** (_Image_): Stores the `Image` instance created by opening the image with PIL
+                4. **Code Logic**:
+                    - First checks if the incoming `path` is `None`; if so, sets it to the default `r"assets/img/bg/background_default.png"`, the default background path
+                    - Checks if the path is relative (relative to the root directory); if so, joins it with the absolute root directory path obtained via `PathHandling.base_dir_search()` to form the absolute path
+                    - Attempts to:
+                        - Open the image file via `Image.open()` and store it as an `Image` instance in `image`
+                        - If a size is provided, resize the background image to the specified dimensions
+                    If a `FileNotFoundError` or `OSError` (file corruption) occurs, returns `None` to avoid crashing
+                5. **Returns**: `ImageTk.PhotoImage(image)` (_ImageTk.PhotoImage_) or `None`
         
 
 ---
@@ -271,6 +306,16 @@ The project will include the following functions:
     4. Created the declaration file \_\_init__.py for the ./src/gui graphical user interface library, see [\_\_init__.py](src/gui/__init__.py)
     5. Created the home page code file home.py, implementing initial window creation, see [home.py](src/gui/home.py)
     6. Created the utility provider file tool.py for the GUI library, implementing absolute path resolution and image-to-PhotoImage instantiation, see [tool.py](src/gui/tool.py)
+
+### **feature/20260609/01**
+- **Start Date**: 2026-06-09
+- **Completion Date**: 2026-06-09
+- **Updates**:
+    1. Modified home.py to disable window resizing, see [home.py](src/gui/home.py)
+    2. Modified home.py to add background support for the home page, see [home.py](src/gui/home.py)
+    3. Modified tool.py to implement background image to PhotoImage instantiation, see [tool.py](src/gui/tool.py)
+    4. Added default background image, see [background_default.png](assets/img/bg/background_default.png)
+    5. Corrected wording issues in previous documentation
 
 ---
 

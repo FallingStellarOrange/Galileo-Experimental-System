@@ -31,3 +31,23 @@ class SpecialStructure:
 
         image = Image.open(path)
         return ImageTk.PhotoImage(image)
+    
+    # 实例化背景
+    @staticmethod
+    def background_processing(path: str = None, size: tuple[int, int] = None) -> ImageTk.PhotoImage:
+        if path is None:
+            path = r"assets/img/bg/background_default.png"
+        
+        # 如果是相对路径（相对于根目录），拼接项目根目录
+        if not op.isabs(path):
+            path = op.join(PathHandling.base_dir_search(), path)
+        
+        try:
+            image = Image.open(path)
+
+            if size:
+                image = image.resize(size, Image.Resampling.LANCZOS)
+            
+            return ImageTk.PhotoImage(image)
+        except (FileNotFoundError, OSError):
+            return None
